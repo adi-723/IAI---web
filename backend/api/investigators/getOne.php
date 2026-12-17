@@ -1,50 +1,60 @@
+
 <?php
 
-header("Access-Control-Allow-Origin: http://localhost:5173");
-header("Access-Control-Allow-Methods: GET, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
-header("Content-Type: application/json; charset=UTF-8");
-
-if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
-    http_response_code(200);
-    exit;
-}
-
+require_once __DIR__ . "/../../config/auth.php";
 require_once __DIR__ . "/../../controllers/InvestigatorController.php";
+
+if ($_SERVER["REQUEST_METHOD"] !== "GET") {
+    jsonResponse(405, [
+        "success" => false,
+        "message" => "Método no permitido."
+    ]);
+}
 
 $identifier = $_GET["id"] ?? $_GET["slug"] ?? null;
 $language = $_GET["language"] ?? "es";
 
 if (!$identifier) {
-
-    http_response_code(400);
-
-    echo json_encode([
+    jsonResponse(400, [
+        "success" => false,
         "message" => "Falta el ID o slug del investigador."
-    ], JSON_UNESCAPED_UNICODE);
-
-    exit;
+    ]);
 }
 
-$controller = new InvestigatorController();
-
-$investigator = $controller->getOne(
-    $identifier,
-    $language
-);
-
-if (!$investigator) {
-
-    http_response_code(404);
-
-    echo json_encode([
-        "message" => "Investigador no encontrado."
-    ], JSON_UNESCAPED_UNICODE);
-
-    exit;
+if (!in_array($language, ["es", "en"], true)) {
+    jsonResponse(400, [
+        "success" => false,
+        "message" => "Idioma no válido."
+    ]);
 }
 
-echo json_encode(
-    $investigator,
-    JSON_UNESCAPED_UNICODE
-);
+try {
+    $controller = new InvestigatorController();
+
+    $investigator = $controller->getOne(
+        $identifier,
+        $language
+    );
+
+    if (!$investigator) {
+        jsonResponse(404, [
+            "success" => false,
+            "message" => "Investigador no encontrado."
+        ]);
+    }
+
+    http_response_code(200);
+
+    echo json_encode(
+        $investigator,
+        JSON_UNESCAPED_UNICODE
+    );
+
+} catch (Throwable $error) {
+    error_log("Error al obtener investigador: " . $error->getMessage());
+
+    jsonResponse(500, [
+        "success" => false,
+        "message" => "No se pudo obtener el investigador."
+    ]);
+}

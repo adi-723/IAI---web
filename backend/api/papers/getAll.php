@@ -1,29 +1,33 @@
+
 <?php
 
-header("Access-Control-Allow-Origin: http://localhost:5173");
-header("Access-Control-Allow-Methods: GET, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
+// Configuración CORS, sesión y respuestas JSON
+require_once __DIR__ . "/../../config/auth.php";
 
-if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
-    http_response_code(200);
-    exit;
-}
-
-header("Content-Type: application/json; charset=UTF-8");
-
-require_once "../../config/database.php";
-
-$database = new Database();
-$db = $database->connect();
-
-$language = $_GET["language"] ?? "es";
-
-if ($language !== "es" && $language !== "en") {
-    $language = "es";
+// Solo permitir GET
+if ($_SERVER["REQUEST_METHOD"] !== "GET") {
+    jsonResponse(405, [
+        "success" => false,
+        "message" => "Método no permitido."
+    ]);
 }
 
 try {
 
+    // Conexión a la base de datos
+    require_once __DIR__ . "/../../config/database.php";
+
+    $database = new Database();
+    $db = $database->connect();
+
+    // Obtener idioma
+    $language = $_GET["language"] ?? "es";
+
+    if (!in_array($language, ["es", "en"], true)) {
+        $language = "es";
+    }
+
+    // Consultar publicaciones
     $sql = "
         SELECT
             p.id,
@@ -53,16 +57,17 @@ try {
 
     $papers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    echo json_encode(
-        $papers,
-        JSON_UNESCAPED_UNICODE
+    // Devolver resultados
+    jsonResponse(200, $papers);
+
+} catch (Throwable $error) {
+
+    error_log(
+        "Error al obtener papers: " . $error->getMessage()
     );
 
-} catch (PDOException $e) {
-
-    http_response_code(500);
-
-    echo json_encode([
-        "error" => "Error al obtener los papers."
+    jsonResponse(500, [
+        "success" => false,
+        "message" => "Error al obtener las publicaciones."
     ]);
 }

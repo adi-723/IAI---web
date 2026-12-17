@@ -1,5 +1,10 @@
 
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+    createContext,
+    useContext,
+    useEffect,
+    useState
+} from "react";
 
 const AuthContext = createContext(null);
 
@@ -7,6 +12,7 @@ const API_URL = "http://localhost:5000/api/auth";
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
+    const [mustChangePassword, setMustChangePassword] = useState(false);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -21,12 +27,17 @@ export function AuthProvider({ children }) {
 
                 if (response.ok && data.success) {
                     setUser(data.user);
+                    setMustChangePassword(
+                        Boolean(data.must_change_password)
+                    );
                 } else {
                     setUser(null);
+                    setMustChangePassword(false);
                 }
             } catch (error) {
                 console.error("Error al comprobar sesión:", error);
                 setUser(null);
+                setMustChangePassword(false);
             } finally {
                 setLoading(false);
             }
@@ -48,10 +59,15 @@ export function AuthProvider({ children }) {
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            throw new Error(data.message || "No se pudo iniciar sesión");
+            throw new Error(
+                data.message || "No se pudo iniciar sesión"
+            );
         }
 
         setUser(data.user);
+        setMustChangePassword(
+            Boolean(data.must_change_password)
+        );
 
         return data;
     }
@@ -65,14 +81,25 @@ export function AuthProvider({ children }) {
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            throw new Error(data.message || "No se pudo cerrar sesión");
+            throw new Error(
+                data.message || "No se pudo cerrar sesión"
+            );
         }
 
         setUser(null);
+        setMustChangePassword(false);
     }
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, logout }}>
+        <AuthContext.Provider
+            value={{
+                user,
+                loading,
+                mustChangePassword,
+                login,
+                logout
+            }}
+        >
             {children}
         </AuthContext.Provider>
     );

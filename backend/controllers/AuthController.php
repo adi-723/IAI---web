@@ -17,6 +17,7 @@ class AuthController
     // INICIAR SESIÓN
     // =========================================
 
+    
     public function login($email, $password)
     {
         try {
@@ -51,7 +52,7 @@ class AuthController
 
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            // Credenciales incorrectas
+            // Verificar credenciales
             if (
                 !$user ||
                 !password_verify($password, $user["password"])
@@ -62,21 +63,11 @@ class AuthController
                 ]);
             }
 
-            // Cuenta deshabilitada
+            // Comprobar si la cuenta está activa
             if (!$user["active"]) {
-
                 jsonResponse(403, [
                     "success" => false,
                     "message" => "Esta cuenta se encuentra deshabilitada."
-                ]);
-            }
-
-            // Correo sin verificar
-            if (empty($user["email_verified_at"])) {
-
-                jsonResponse(403, [
-                    "success" => false,
-                    "message" => "Debes verificar tu correo institucional."
                 ]);
             }
 
@@ -88,10 +79,20 @@ class AuthController
             ];
 
             if (!in_array($user["role"], $allowedRoles, true)) {
-
                 jsonResponse(403, [
                     "success" => false,
                     "message" => "El rol de esta cuenta no está autorizado."
+                ]);
+            }
+
+            // Solo editores e investigadores necesitan verificar su correo
+            if (
+                $user["role"] !== "Administrador" &&
+                empty($user["email_verified_at"])
+            ) {
+                jsonResponse(403, [
+                    "success" => false,
+                    "message" => "Debes verificar tu correo institucional."
                 ]);
             }
 
@@ -106,7 +107,9 @@ class AuthController
                 "role" => $user["role"],
                 "investigator_id" => $user["investigator_id"]
                     ? (int) $user["investigator_id"]
-                    : null
+                    : null,
+                "must_change_password" =>
+                    (bool) $user["must_change_password"]
             ];
 
             jsonResponse(200, [

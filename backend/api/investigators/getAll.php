@@ -1,17 +1,41 @@
+
 <?php
 
-header("Access-Control-Allow-Origin: http://localhost:5173");
-header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
-header("Content-Type: application/json; charset=UTF-8");
-
+require_once __DIR__ . "/../../config/auth.php";
 require_once __DIR__ . "/../../controllers/InvestigatorController.php";
+
+if ($_SERVER["REQUEST_METHOD"] !== "GET") {
+    jsonResponse(405, [
+        "success" => false,
+        "message" => "Método no permitido."
+    ]);
+}
 
 $language = $_GET["language"] ?? "es";
 
-$controller = new InvestigatorController();
+if (!in_array($language, ["es", "en"], true)) {
+    jsonResponse(400, [
+        "success" => false,
+        "message" => "Idioma no válido."
+    ]);
+}
 
-echo json_encode(
-    $controller->getAll($language),
-    JSON_UNESCAPED_UNICODE
-);
+try {
+    $controller = new InvestigatorController();
+    $investigators = $controller->getAll($language);
+
+    http_response_code(200);
+
+    echo json_encode(
+        $investigators,
+        JSON_UNESCAPED_UNICODE
+    );
+
+} catch (Throwable $error) {
+    error_log("Error al obtener investigadores: " . $error->getMessage());
+
+    jsonResponse(500, [
+        "success" => false,
+        "message" => "No se pudieron obtener los investigadores."
+    ]);
+}

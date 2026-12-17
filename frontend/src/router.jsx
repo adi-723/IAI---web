@@ -30,6 +30,7 @@ import Users from "./admin/pages/Users";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 
 import { AdminLanguageProvider } from "./admin/context/AdminLanguageContext";
+import ChangePassword from "./admin/pages/ChangePassword";
 
 
 function AdminLanguageLayout() {
@@ -97,18 +98,25 @@ function Router() {
                     element={<Contact />}
                 />
 
-
-                {/* LOGIN */}
-
                 <Route
-                    path="/login"
-                    element={<Login />}
-                />
-
+                    element={
+                        <ProtectedRoute allowPasswordChange={true} />
+                    }
+                >
+                    <Route
+                        path="/cambiar-password"
+                        element={<ChangePassword />}
+                    />
+                </Route>
 
                 {/* RUTAS ADMINISTRATIVAS */}
 
                 <Route element={<AdminLanguageLayout />}>
+
+                    <Route
+                        path="/login"
+                        element={<Login />}
+                    />
 
                     {/* ADMINISTRADOR */}
 

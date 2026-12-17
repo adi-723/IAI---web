@@ -159,7 +159,7 @@ const en = {
         currentLanguage: "Current language",
         otherLanguageNotice: "The version in the other language will be generated automatically.",
 
-        titleField: "Title",
+        titleField: "News",
         summary: "Summary",
         contentField: "Content",
 
@@ -241,6 +241,27 @@ const en = {
         active: "Active",
         edit: "Edit",
         delete: "Delete"
+    },
+
+    login: {
+        back: "Back to home",
+        title: "Institutional Login",
+        description: "Institute for Advanced Research",
+
+        email: "Email address",
+        emailPlaceholder: "admin@academicos.uta.cl",
+
+        password: "Password",
+
+        submit: "Sign in",
+        loading: "Signing in...",
+
+        errors: {
+            invalidCredentials: "Incorrect email or password.",
+            disabledAccount: "This account is disabled.",
+            verifyEmail: "You must verify your institutional email.",
+            unauthorizedRole: "This account role is not authorized."
+        }
     }
 
 };

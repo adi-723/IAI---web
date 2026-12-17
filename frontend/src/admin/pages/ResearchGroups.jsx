@@ -1,3 +1,6 @@
+
+import { useEffect, useState } from "react";
+
 import AdminLayout from "../components/AdminLayout";
 
 import { useLanguage } from "../../context/LanguageContext";
@@ -5,6 +8,9 @@ import { useLanguage } from "../../context/LanguageContext";
 import es from "../translations/es";
 import en from "../translations/en";
 
+import "../styles/AdminPages.css";
+
+const API_URL = "http://localhost:5000/api/research";
 
 function ResearchGroups() {
 
@@ -12,11 +18,160 @@ function ResearchGroups() {
 
     const t = language === "es" ? es : en;
 
+    // Estados
+    const [groups, setGroups] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
+    const [showCreateForm, setShowCreateForm] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [formError, setFormError] = useState("");
+
+    const [formData, setFormData] = useState({
+        name: "",
+        summary: "",
+        description: "",
+        image: ""
+    });
+
+    // =====================================================
+    // CARGAR GRUPOS DESDE LA BASE DE DATOS
+    // =====================================================
+
+    async function loadGroups() {
+
+        try {
+
+            setLoading(true);
+            setError("");
+
+            const response = await fetch(
+                `${API_URL}/getAll.php?language=${language}`,
+                {
+                    method: "GET",
+                    credentials: "include"
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message ||
+                    (language === "es"
+                        ? "No se pudieron cargar las investigaciones."
+                        : "Could not load research groups.")
+                );
+            }
+
+            setGroups(Array.isArray(data) ? data : []);
+
+        } catch (err) {
+
+            console.error("Error cargando investigaciones:", err);
+
+            setError(
+                err.message ||
+                (language === "es"
+                    ? "Error al conectar con el servidor."
+                    : "Server connection error.")
+            );
+
+        } finally {
+
+            setLoading(false);
+
+        }
+    }
+
+    // Cargar nuevamente cuando cambie el idioma
+    useEffect(() => {
+        loadGroups();
+    }, [language]);
+
+    // =====================================================
+    // CREAR INVESTIGACIÓN
+    // =====================================================
+
+    function handleInputChange(e) {
+
+        const { name, value } = e.target;
+
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    }
+
+    async function createGroup(e) {
+
+        e.preventDefault();
+
+        try {
+
+            setSaving(true);
+            setFormError("");
+
+            const response = await fetch(`${API_URL}/create.php`, {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    ...formData,
+                    language
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error ||
+                    (language === "es"
+                        ? "No se pudo crear la investigación."
+                        : "Could not create the research group.")
+                );
+            }
+
+            // Limpiar formulario.
+            setFormData({
+                name: "",
+                summary: "",
+                description: "",
+                image: ""
+            });
+
+            // Cerrar formulario.
+            setShowCreateForm(false);
+
+            // Actualizar tabla.
+            await loadGroups();
+
+        } catch (err) {
+
+            console.error("Error creando investigación:", err);
+
+            setFormError(err.message);
+
+        } finally {
+
+            setSaving(false);
+
+        }
+    }
+
+    // =====================================================
+    // RENDERIZADO
+    // =====================================================
 
     return (
+
         <AdminLayout>
 
             <div className="admin-page">
+
+                {/* CABECERA */}
 
                 <div className="admin-page-header">
 
@@ -32,96 +187,290 @@ function ResearchGroups() {
 
                     </div>
 
-
-                    <button className="admin-primary-button">
+                    <button
+                        type="button"
+                        className="admin-primary-button"
+                        onClick={() => {
+                            setFormError("");
+                            setShowCreateForm(true);
+                        }}
+                    >
                         + {t.research.add}
                     </button>
 
                 </div>
 
+                {/* FORMULARIO PARA CREAR INVESTIGACIÓN */}
 
-                <div className="admin-table-card">
+                {showCreateForm && (
 
-                    <table className="admin-table">
+                    <div className="admin-table-card" style={{ marginBottom: "24px" }}>
 
-                        <thead>
+                        <h2>
+                            {language === "es"
+                                ? "Nueva investigación"
+                                : "New research group"}
+                        </h2>
 
-                            <tr>
+                        <form onSubmit={createGroup}>
 
-                                <th>
-                                    {t.research.name}
-                                </th>
+                            <div style={{ marginBottom: "16px" }}>
+                                <label>
+                                    {language === "es" ? "Nombre" : "Name"}
+                                </label>
 
-                                <th>
-                                    {t.research.researchers}
-                                </th>
+                                <input
+                                    type="text"
+                                    name="name"
+                                    value={formData.name}
+                                    onChange={handleInputChange}
+                                    required
+                                    style={{ display: "block", width: "100%", marginTop: "6px" }}
+                                />
+                            </div>
 
-                                <th>
-                                    {t.research.papers}
-                                </th>
+                            <div style={{ marginBottom: "16px" }}>
+                                <label>
+                                    {language === "es" ? "Resumen" : "Summary"}
+                                </label>
 
-                                <th>
-                                    {t.research.status}
-                                </th>
+                                <textarea
+                                    name="summary"
+                                    value={formData.summary}
+                                    onChange={handleInputChange}
+                                    rows="3"
+                                    style={{ display: "block", width: "100%", marginTop: "6px" }}
+                                />
+                            </div>
 
-                                <th>
-                                    {t.research.actions}
-                                </th>
+                            <div style={{ marginBottom: "16px" }}>
+                                <label>
+                                    {language === "es" ? "Descripción" : "Description"}
+                                </label>
 
-                            </tr>
+                                <textarea
+                                    name="description"
+                                    value={formData.description}
+                                    onChange={handleInputChange}
+                                    rows="5"
+                                    style={{ display: "block", width: "100%", marginTop: "6px" }}
+                                />
+                            </div>
 
-                        </thead>
+                            <div style={{ marginBottom: "16px" }}>
+                                <label>
+                                    {language === "es" ? "Ruta de imagen" : "Image path"}
+                                </label>
 
+                                <input
+                                    type="text"
+                                    name="image"
+                                    value={formData.image}
+                                    onChange={handleInputChange}
+                                    placeholder="/uploads/research/imagen.jpg"
+                                    style={{ display: "block", width: "100%", marginTop: "6px" }}
+                                />
+                            </div>
 
-                        <tbody>
+                            {formError && (
+                                <p className="admin-error-message">
+                                    {formError}
+                                </p>
+                            )}
 
-                            <tr>
+                            <button
+                                type="submit"
+                                className="admin-primary-button"
+                                disabled={saving}
+                            >
+                                {saving
+                                    ? (language === "es" ? "Guardando..." : "Saving...")
+                                    : (language === "es" ? "Guardar investigación" : "Save research group")}
+                            </button>
 
-                                <td>
-                                    Inteligencia Artificial
-                                </td>
+                            <button
+                                type="button"
+                                className="admin-action-button"
+                                onClick={() => setShowCreateForm(false)}
+                                disabled={saving}
+                                style={{ marginLeft: "12px" }}
+                            >
+                                {language === "es" ? "Cancelar" : "Cancel"}
+                            </button>
 
-                                <td>
-                                    5
-                                </td>
+                        </form>
 
-                                <td>
-                                    12
-                                </td>
+                    </div>
 
-                                <td>
+                )}
 
-                                    <span className="status-active">
-                                        {t.research.active}
-                                    </span>
+                {/* CARGANDO */}
 
-                                </td>
+                {loading && (
 
-                                <td>
+                    <div className="admin-table-card">
+                        <p>
+                            {language === "es"
+                                ? "Cargando grupos de investigación..."
+                                : "Loading research groups..."}
+                        </p>
+                    </div>
 
-                                    <button>
-                                        {t.research.edit}
-                                    </button>
+                )}
 
-                                    <button>
-                                        {t.research.delete}
-                                    </button>
+                {/* ERROR */}
 
-                                </td>
+                {!loading && error && (
 
-                            </tr>
+                    <div className="admin-table-card">
 
-                        </tbody>
+                        <p className="admin-error-message">
+                            {error}
+                        </p>
 
-                    </table>
+                        <button
+                            type="button"
+                            className="admin-primary-button"
+                            onClick={loadGroups}
+                        >
+                            {language === "es"
+                                ? "Reintentar"
+                                : "Retry"}
+                        </button>
 
-                </div>
+                    </div>
+
+                )}
+
+                {/* TABLA */}
+
+                {!loading && !error && (
+
+                    <div className="admin-table-card">
+
+                        <table className="admin-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>
+                                        {t.research.name}
+                                    </th>
+
+                                    <th>
+                                        {t.research.researchers}
+                                    </th>
+
+                                    <th>
+                                        {t.research.papers}
+                                    </th>
+
+                                    <th>
+                                        {t.research.status}
+                                    </th>
+
+                                    <th>
+                                        {t.research.actions}
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {groups.length === 0 ? (
+
+                                    <tr>
+                                        <td colSpan="5">
+                                            {language === "es"
+                                                ? "No hay grupos de investigación registrados."
+                                                : "No research groups registered."}
+                                        </td>
+                                    </tr>
+
+                                ) : (
+
+                                    groups.map((group) => (
+
+                                        <tr key={group.id}>
+
+                                            <td>
+                                                {group.name}
+                                            </td>
+
+                                            <td>
+                                                {group.researchers_count}
+                                            </td>
+
+                                            <td>
+                                                —
+                                            </td>
+
+                                            <td>
+
+                                                {Number(group.active) === 1 ? (
+
+                                                    <span className="status-active">
+                                                        {t.research.active}
+                                                    </span>
+
+                                                ) : (
+
+                                                    <span className="status-inactive">
+                                                        {language === "es"
+                                                            ? "Inactivo"
+                                                            : "Inactive"}
+                                                    </span>
+
+                                                )}
+
+                                            </td>
+
+                                            <td>
+
+                                                <button
+                                                    type="button"
+                                                    className="admin-action-button"
+                                                    onClick={() => {
+                                                        // Próximo paso: editar grupo.
+                                                    }}
+                                                >
+                                                    {t.research.edit}
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    className="admin-delete-button"
+                                                    onClick={() => {
+                                                        // Próximo paso: eliminar grupo.
+                                                    }}
+                                                >
+                                                    {t.research.delete}
+                                                </button>
+
+                                            </td>
+
+                                        </tr>
+
+                                    ))
+
+                                )}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                )}
 
             </div>
 
         </AdminLayout>
+
     );
 }
-
 
 export default ResearchGroups;

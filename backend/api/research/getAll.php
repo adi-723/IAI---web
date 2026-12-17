@@ -1,46 +1,79 @@
 
 <?php
 
-header("Content-Type: application/json; charset=UTF-8");
-header("Access-Control-Allow-Origin: http://localhost:5173");
-header("Access-Control-Allow-Methods: GET, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
-
-if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
-    http_response_code(204);
-    exit;
-}
+require_once __DIR__ . "/../../config/auth.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "GET") {
-    http_response_code(405);
-
-    echo json_encode([
+    jsonResponse(405, [
         "success" => false,
         "message" => "Método no permitido."
     ]);
-
-    exit;
 }
 
-require_once __DIR__ . "/../../controllers/ResearchController.php";
-
 try {
-    $controller = new ResearchController();
 
-    $researchGroups = $controller->getAll();
+    require_once __DIR__ . "/../../config/database.php";
 
-    echo json_encode([
-        "success" => true,
-        "data" => $researchGroups
-    ], JSON_UNESCAPED_UNICODE);
+    $database = new Database();
+    $db = $database->connect();
 
-} catch (Throwable $e) {
-    error_log("Error al obtener grupos de investigación: " . $e->getMessage());
+    $language = $_GET["language"] ?? "es";
 
-    http_response_code(500);
+    if (!in_array($language, ["es", "en"], true)) {
+        $language = "es";
+    }
 
-    echo json_encode([
+    $sql = "
+        SELECT
+            rg.id,
+            rg.slug,
+            rg.image,
+            rg.active,
+            rgt.name,
+            rgt.summary,
+            rgt.description,
+            COUNT(DISTINCT ig.investigator_id) AS researchers_count
+
+        FROM research_groups rg
+
+        INNER JOIN research_group_translations rgt
+            ON rg.id = rgt.research_group_id
+            AND rgt.language = :language
+
+        LEFT JOIN investigator_group ig
+            ON rg.id = ig.research_group_id
+
+        GROUP BY
+            rg.id,
+            rg.slug,
+            rg.image,
+            rg.active,
+            rgt.name,
+            rgt.summary,
+            rgt.description
+
+        ORDER BY rgt.name ASC
+    ";
+
+    $stmt = $db->prepare($sql);
+
+    $stmt->execute([
+        ":language" => $language
+    ]);
+
+    $groups = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    jsonResponse(200, $groups);
+
+} catch (Throwable $error) {
+
+    error_log(
+        "Error al obtener grupos de investigación: " .
+        $error->getMessage()
+    );
+
+    jsonResponse(500, [
         "success" => false,
         "message" => "No se pudieron obtener los grupos de investigación."
-    ], JSON_UNESCAPED_UNICODE);
+    ]);
 }

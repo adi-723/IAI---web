@@ -191,7 +191,7 @@ const es = {
         currentLanguage: "Idioma actual",
         otherLanguageNotice: "La versión en el otro idioma será generada automáticamente.",
 
-        title: "Título",
+        title: "Noticias",
         summary: "Resumen",
         contentField: "Contenido",
 
@@ -273,6 +273,27 @@ const es = {
         active: "Activo",
         edit: "Editar",
         delete: "Eliminar"
+    },
+
+    login: {
+        back: "Volver al inicio",
+        title: "Acceso institucional",
+        description: "Instituto de Alta Investigación",
+
+        email: "Correo electrónico",
+        emailPlaceholder: "admin@academicos.uta.cl",
+
+        password: "Contraseña",
+
+        submit: "Iniciar sesión",
+        loading: "Ingresando...",
+
+        errors: {
+            invalidCredentials: "Correo o contraseña incorrectos.",
+            disabledAccount: "Esta cuenta se encuentra deshabilitada.",
+            verifyEmail: "Debes verificar tu correo institucional.",
+            unauthorizedRole: "El rol de esta cuenta no está autorizado."
+        }
     }
 
 };

@@ -648,3 +648,131 @@
     }
 
 }
+
+
+/* ========================================
+   SELECTOR DE PDF - ADMIN PAPERS
+======================================== */
+
+.papers-file-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    min-height: 46px;
+    box-sizing: border-box;
+
+    padding: 0 12px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
+
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.papers-file-control:focus-within {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Selector de PDF: apariencia de texto */
+
+.papers-file-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    min-height: auto;
+    padding: 0;
+
+    border: none;
+    border-radius: 0;
+    background: transparent;
+
+    color: #2563eb;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+.papers-file-select:hover:not(:disabled) {
+    background: transparent;
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+.papers-file-select span {
+    font-size: 17px;
+}
+
+.papers-file-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Archivo seleccionado */
+
+.papers-file-path {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    flex: 1;
+    min-width: 0;
+}
+
+.papers-file-path > span:last-child {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    color: #4b5563;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* Indicador PDF */
+
+.papers-file-icon {
+    flex-shrink: 0;
+
+    color: #dc2626;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Papelera */
+
+.papers-file-remove {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+
+    background: transparent;
+    color: #dc2626;
+
+    cursor: pointer;
+    font-size: 17px;
+}
+
+.papers-file-remove:hover:not(:disabled) {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.papers-file-remove:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
