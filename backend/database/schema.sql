@@ -21,6 +21,13 @@ DROP TABLE IF EXISTS `investigator_interests`;
 DROP TABLE IF EXISTS `investigator_translations`;
 DROP TABLE IF EXISTS `investigators`;
 DROP TABLE IF EXISTS `roles`;
+DROP TABLE IF EXISTS `patent_classification_relations`;
+DROP TABLE IF EXISTS `patent_classification_translations`;
+DROP TABLE IF EXISTS `patent_classifications`;
+DROP TABLE IF EXISTS `patent_holders`;
+DROP TABLE IF EXISTS `patent_inventors`;
+DROP TABLE IF EXISTS `patent_translations`;
+DROP TABLE IF EXISTS `patents`;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -175,3 +182,204 @@ CREATE TABLE users (
     CONSTRAINT fk_user_investigator FOREIGN KEY (investigator_id) REFERENCES investigators(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ============================================================
+-- PATENTES
+-- ============================================================
+
+CREATE TABLE patents (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+    publication_number VARCHAR(150) NULL,
+
+    application_date DATE NULL,
+    publication_date DATE NULL,
+    grant_date DATE NULL,
+
+    status VARCHAR(30) NOT NULL DEFAULT 'pending',
+
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+
+    created_by_user_id INT UNSIGNED NOT NULL,
+    updated_by_user_id INT UNSIGNED NULL,
+
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_patent_created_by
+        FOREIGN KEY (created_by_user_id)
+        REFERENCES users(id),
+
+    CONSTRAINT fk_patent_updated_by
+        FOREIGN KEY (updated_by_user_id)
+        REFERENCES users(id)
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+-- ============================================================
+-- TRADUCCIONES DE PATENTES
+-- ============================================================
+
+CREATE TABLE patent_translations (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+    patent_id INT UNSIGNED NOT NULL,
+
+    language VARCHAR(10) NOT NULL,
+
+    title VARCHAR(500) NOT NULL,
+    summary TEXT NULL,
+
+    UNIQUE KEY uq_patent_language (patent_id, language),
+
+    CONSTRAINT fk_patent_translation_patent
+        FOREIGN KEY (patent_id)
+        REFERENCES patents(id)
+        ON DELETE CASCADE
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+-- ============================================================
+-- INVENTORES DE PATENTES
+-- ============================================================
+
+CREATE TABLE patent_inventors (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+    patent_id INT UNSIGNED NOT NULL,
+
+    investigator_id INT UNSIGNED NULL,
+
+    external_name VARCHAR(200) NULL,
+
+    inventor_order INT UNSIGNED NOT NULL DEFAULT 1,
+
+    UNIQUE KEY uq_patent_inventor_order (
+        patent_id,
+        inventor_order
+    ),
+
+    CONSTRAINT fk_patent_inventor_patent
+        FOREIGN KEY (patent_id)
+        REFERENCES patents(id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_patent_inventor_investigator
+        FOREIGN KEY (investigator_id)
+        REFERENCES investigators(id)
+        ON DELETE SET NULL
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+-- ============================================================
+-- TITULARES DE PATENTES
+-- ============================================================
+
+CREATE TABLE patent_holders (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+    patent_id INT UNSIGNED NOT NULL,
+
+    name VARCHAR(255) NOT NULL,
+
+    holder_order INT UNSIGNED NOT NULL DEFAULT 1,
+
+    UNIQUE KEY uq_patent_holder_order (
+        patent_id,
+        holder_order
+    ),
+
+    CONSTRAINT fk_patent_holder_patent
+        FOREIGN KEY (patent_id)
+        REFERENCES patents(id)
+        ON DELETE CASCADE
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+-- ============================================================
+-- CLASIFICACIONES TÉCNICAS
+-- ============================================================
+
+CREATE TABLE patent_classifications (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+    code VARCHAR(100) NOT NULL UNIQUE,
+
+    system VARCHAR(50) NOT NULL DEFAULT 'IPC',
+
+    active BOOLEAN NOT NULL DEFAULT TRUE
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+-- ============================================================
+-- TRADUCCIONES DE CLASIFICACIONES
+-- ============================================================
+
+CREATE TABLE patent_classification_translations (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+
+    classification_id INT UNSIGNED NOT NULL,
+
+    language VARCHAR(10) NOT NULL,
+
+    name VARCHAR(255) NOT NULL,
+
+    description TEXT NULL,
+
+    UNIQUE KEY uq_classification_language (
+        classification_id,
+        language
+    ),
+
+    CONSTRAINT fk_classification_translation
+        FOREIGN KEY (classification_id)
+        REFERENCES patent_classifications(id)
+        ON DELETE CASCADE
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+-- ============================================================
+-- RELACIÓN PATENTES Y CLASIFICACIONES
+-- ============================================================
+
+CREATE TABLE patent_classification_relations (
+    patent_id INT UNSIGNED NOT NULL,
+
+    classification_id INT UNSIGNED NOT NULL,
+
+    PRIMARY KEY (
+        patent_id,
+        classification_id
+    ),
+
+    CONSTRAINT fk_patent_classification_patent
+        FOREIGN KEY (patent_id)
+        REFERENCES patents(id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_patent_classification_classification
+        FOREIGN KEY (classification_id)
+        REFERENCES patent_classifications(id)
+        ON DELETE CASCADE
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;

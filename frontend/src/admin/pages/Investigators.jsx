@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 
 import AdminLayout from "../components/AdminLayout";
 import { useAdminLanguage } from "../context/AdminLanguageContext";
+import "../styles/AdminPages.css"
+import "../styles/AdminInvestigators.css";
 
 import { get, post, put, remove } from "../../services/api";
 
@@ -608,51 +610,42 @@ function Investigators() {
 
                                     {/* IMAGEN */}
                                     <div className="investigator-form-field full">
+
                                         <span>
                                             {es
                                                 ? "Imagen del investigador"
                                                 : "Investigator image"}
                                         </span>
 
-                                        <div className="investigator-image-control">
+                                        <div className="admin-image-control">
 
-                                            {!form.image ? (
+                                            {!form.image && (
                                                 <button
                                                     type="button"
-                                                    className="investigator-image-select"
-                                                    onClick={() =>
-                                                        imageInputRef.current?.click()
-                                                    }
+                                                    className="admin-image-button"
+                                                    onClick={() => imageInputRef.current?.click()}
                                                     disabled={uploadingImage}
                                                 >
-                                                    <span>＋</span>
                                                     {uploadingImage
-                                                        ? (es
-                                                            ? "Subiendo imagen..."
-                                                            : "Uploading image...")
-                                                        : (es
-                                                            ? "Seleccionar imagen"
-                                                            : "Choose image")}
+                                                        ? (es ? "Subiendo imagen..." : "Uploading image...")
+                                                        : (es ? "+ Subir imagen" : "+ Upload image")}
                                                 </button>
-                                            ) : (
-                                                <>
-                                                    <div className="investigator-image-path">
-                                                        <span className="investigator-image-file-icon">
-                                                            🖼
-                                                        </span>
+                                            )}
 
-                                                        <span title={form.image}>
-                                                            {form.image}
-                                                        </span>
-                                                    </div>
+                                            {form.image && (
+                                                <>
+                                                    <span className="admin-image-icon">🖼</span>
+
+                                                    <span className="admin-image-filename" title={form.image}>
+                                                        {form.image.split("/").pop()}
+                                                    </span>
 
                                                     <button
                                                         type="button"
-                                                        className="investigator-image-remove"
-                                                        title={es
-                                                            ? "Quitar imagen"
-                                                            : "Remove image"}
+                                                        className="admin-image-remove"
+                                                        title={es ? "Quitar imagen" : "Remove image"}
                                                         onClick={handleRemoveImage}
+                                                        disabled={uploadingImage}
                                                     >
                                                         🗑
                                                     </button>
@@ -666,13 +659,15 @@ function Investigators() {
                                                 hidden
                                                 onChange={handleImageSelect}
                                             />
+
                                         </div>
 
-                                        <small>
+                                        <small className="admin-image-help">
                                             {es
-                                                ? "Formatos JPG, PNG, WEBP o GIF."
-                                                : "JPG, PNG, WEBP or GIF."}
+                                                ? "Formatos JPG, PNG, WEBP o GIF. Tamaño máximo: 5 MB."
+                                                : "JPG, PNG, WEBP or GIF. Maximum size: 5 MB."}
                                         </small>
+
                                     </div>
 
                                     {/* RESUMEN */}

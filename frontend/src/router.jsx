@@ -1,10 +1,4 @@
-
-import {
-    BrowserRouter,
-    Routes,
-    Route,
-    Outlet
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 // Páginas públicas
 import Home from "./pages/Home";
@@ -15,10 +9,11 @@ import Investigators from "./pages/Investigators";
 import InvestigatorProfile from "./pages/InvestigatorProfile";
 import News from "./pages/News";
 import Contact from "./pages/Contact";
-import ResearchProfile from "./components/ResearchGroups/ResearchProfile";
 import PaperProfile from "./pages/PaperProfile";
+import Patents from "./pages/Patents";
+import PatentProfile from "./pages/PatentProfile";
 
-// Administración
+// Páginas administrativas
 import Dashboard from "./admin/pages/Dashboard";
 import Login from "./admin/pages/Login";
 import AdminInvestigators from "./admin/pages/Investigators";
@@ -26,41 +21,158 @@ import AdminPapers from "./admin/pages/Papers";
 import AdminNews from "./admin/pages/News";
 import AdminResearchGroups from "./admin/pages/ResearchGroups";
 import Users from "./admin/pages/Users";
+import AdminPatents from "./admin/pages/Patents";
 
+// Autenticación y protección
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 
+// Idioma del administrador
 import { AdminLanguageProvider } from "./admin/context/AdminLanguageContext";
+
+// Cambio obligatorio de contraseña
 import ChangePassword from "./admin/pages/ChangePassword";
 
 
 function AdminLanguageLayout() {
+
     return (
+
         <AdminLanguageProvider>
-            <Outlet />
+
+            <Routes>
+
+                {/* LOGIN */}
+
+                <Route
+                    path="/login"
+                    element={<Login />}
+                />
+
+
+                {/* CAMBIAR CONTRASEÑA */}
+
+                <Route
+                    path="/cambiar-password"
+                    element={
+                        <ProtectedRoute>
+                            <ChangePassword />
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                {/* =====================================
+                    RUTAS EXCLUSIVAS PARA ADMINISTRADORES
+                ===================================== */}
+
+                <Route
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={["Administrador"]}
+                        />
+                    }
+                >
+
+                    <Route
+                        path="/admin"
+                        element={<Dashboard />}
+                    />
+
+                    <Route
+                        path="/admin/investigators"
+                        element={<AdminInvestigators />}
+                    />
+
+                    <Route
+                        path="/admin/papers"
+                        element={<AdminPapers />}
+                    />
+
+                    <Route
+                        path="/admin/research-groups"
+                        element={<AdminResearchGroups />}
+                    />
+
+                    <Route
+                        path="/admin/users"
+                        element={<Users />}
+                    />
+
+                </Route>
+
+
+                {/* =====================================
+                    RUTAS PARA ADMINISTRADORES E INVESTIGADORES
+                ===================================== */}
+
+                <Route
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={[
+                                "Administrador",
+                                "Investigador"
+                            ]}
+                        />
+                    }
+                >
+
+                    <Route
+                        path="/admin/patents"
+                        element={<AdminPatents />}
+                    />
+
+                </Route>
+
+
+                {/* =====================================
+                    RUTAS PARA ADMINISTRADORES Y EDITORES
+                ===================================== */}
+
+                <Route
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={[
+                                "Administrador",
+                                "Editor"
+                            ]}
+                        />
+                    }
+                >
+
+                    <Route
+                        path="/admin/news"
+                        element={<AdminNews />}
+                    />
+
+                </Route>
+
+            </Routes>
+
         </AdminLanguageProvider>
+
     );
+
 }
 
 
-function Router() {
+function AppRouter() {
 
     return (
+
         <BrowserRouter>
 
             <Routes>
 
-                {/* RUTAS PÚBLICAS */}
+                {/* PÁGINAS PÚBLICAS */}
 
-                <Route path="/" element={<Home />} />
+                <Route
+                    path="/"
+                    element={<Home />}
+                />
 
                 <Route
                     path="/investigaciones"
                     element={<ResearchGroups />}
-                />
-
-                <Route
-                    path="/investigaciones/:slug"
-                    element={<ResearchProfile />}
                 />
 
                 <Route
@@ -69,7 +181,7 @@ function Router() {
                 />
 
                 <Route
-                    path="/papers/:id"
+                    path="/papers/:slug"
                     element={<PaperProfile />}
                 />
 
@@ -79,8 +191,18 @@ function Router() {
                 />
 
                 <Route
-                    path="/investigadores/:slug"
+                    path="/investigadores/:id"
                     element={<InvestigatorProfile />}
+                />
+
+                <Route
+                    path="/patentes"
+                    element={<Patents />}
+                />
+
+                <Route
+                    path="/patentes/:id"
+                    element={<PatentProfile />}
                 />
 
                 <Route
@@ -89,7 +211,7 @@ function Router() {
                 />
 
                 <Route
-                    path="/noticias/:id"
+                    path="/noticias/:slug"
                     element={<NewsDetail />}
                 />
 
@@ -98,91 +220,21 @@ function Router() {
                     element={<Contact />}
                 />
 
+
+                {/* PANEL ADMINISTRATIVO */}
+
                 <Route
-                    element={
-                        <ProtectedRoute allowPasswordChange={true} />
-                    }
-                >
-                    <Route
-                        path="/cambiar-password"
-                        element={<ChangePassword />}
-                    />
-                </Route>
-
-                {/* RUTAS ADMINISTRATIVAS */}
-
-                <Route element={<AdminLanguageLayout />}>
-
-                    <Route
-                        path="/login"
-                        element={<Login />}
-                    />
-
-                    {/* ADMINISTRADOR */}
-
-                    <Route
-                        element={
-                            <ProtectedRoute
-                                allowedRoles={["Administrador"]}
-                            />
-                        }
-                    >
-
-                        <Route
-                            path="/admin"
-                            element={<Dashboard />}
-                        />
-
-                        <Route
-                            path="/admin/investigators"
-                            element={<AdminInvestigators />}
-                        />
-
-                        <Route
-                            path="/admin/papers"
-                            element={<AdminPapers />}
-                        />
-
-                        <Route
-                            path="/admin/research-groups"
-                            element={<AdminResearchGroups />}
-                        />
-
-                        <Route
-                            path="/admin/users"
-                            element={<Users />}
-                        />
-
-                    </Route>
-
-
-                    {/* ADMINISTRADOR Y EDITOR */}
-
-                    <Route
-                        element={
-                            <ProtectedRoute
-                                allowedRoles={[
-                                    "Administrador",
-                                    "Editor"
-                                ]}
-                            />
-                        }
-                    >
-
-                        <Route
-                            path="/admin/news"
-                            element={<AdminNews />}
-                        />
-
-                    </Route>
-
-                </Route>
+                    path="/*"
+                    element={<AdminLanguageLayout />}
+                />
 
             </Routes>
 
         </BrowserRouter>
+
     );
 
 }
 
-export default Router;
+
+export default AppRouter;

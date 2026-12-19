@@ -9,6 +9,7 @@ import es from "../translations/es";
 import en from "../translations/en";
 
 import "../styles/AdminPages.css";
+import "../styles/AdminNews.css";
 
 const API_URL = "http://localhost:5000/api/news";
 
@@ -804,65 +805,40 @@ function News() {
                                         {t.news.image}
                                     </label>
 
+                                    <div className="admin-image-control">
 
-                                    <div className="news-image-control">
-
-                                        {!formData.image ? (
-
+                                        {!formData.image && (
                                             <button
                                                 type="button"
-                                                className="news-image-select"
-                                                onClick={() =>
-                                                    imageInputRef.current?.click()
-                                                }
+                                                className="admin-image-button"
+                                                onClick={() => imageInputRef.current?.click()}
                                                 disabled={uploadingImage}
                                             >
-
-                                                <span>＋</span>
-
-                                                {t.news.searchImage}
-
+                                                {uploadingImage
+                                                    ? (language === "es" ? "Subiendo imagen..." : "Uploading image...")
+                                                    : (language === "es" ? "+ Subir imagen" : "+ Upload image")}
                                             </button>
+                                        )}
 
-                                        ) : (
-
+                                        {formData.image && (
                                             <>
+                                                <span className="admin-image-icon">🖼</span>
 
-                                                <div className="news-image-path">
-
-                                                    <span className="news-image-file-icon">
-                                                        🖼
-                                                    </span>
-
-                                                    <span title={formData.image}>
-                                                        {uploadingImage
-                                                            ? t.news.uploadingImage
-                                                            : formData.image}
-                                                    </span>
-
-                                                </div>
-
+                                                <span className="admin-image-filename" title={formData.image}>
+                                                    {formData.image.split("/").pop()}
+                                                </span>
 
                                                 <button
                                                     type="button"
-                                                    className="news-image-remove"
+                                                    className="admin-image-remove"
                                                     onClick={handleRemoveImage}
                                                     disabled={uploadingImage}
-                                                    title={
-                                                        language === "es"
-                                                            ? "Quitar imagen"
-                                                            : "Remove image"
-                                                    }
+                                                    title={language === "es" ? "Quitar imagen" : "Remove image"}
                                                 >
                                                     🗑
                                                 </button>
-
                                             </>
-
                                         )}
-
-
-                                        {/* INPUT OCULTO */}
 
                                         <input
                                             ref={imageInputRef}
@@ -876,21 +852,7 @@ function News() {
 
                                     </div>
 
-
-                                    {imageFile && !uploadingImage && (
-
-                                        <p className="news-image-name">
-
-                                            {t.news.fileSelected}
-                                            {" "}
-                                            {imageFile.name}
-
-                                        </p>
-
-                                    )}
-
-
-                                    <p className="news-image-help">
+                                    <p className="admin-image-help">
                                         {t.news.imageHelp}
                                     </p>
 

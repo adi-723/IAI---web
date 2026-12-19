@@ -47,7 +47,7 @@ class ResearchRepository
             LEFT JOIN paper_research_group prg
                 ON rg.id = prg.research_group_id
 
-            WHERE rgt.language = :language
+            WHERE rgt.language = :language AND rg.active = 1
 
             GROUP BY
                 rg.id,
@@ -97,6 +97,7 @@ class ResearchRepository
             WHERE
                 rg.slug = :slug
                 AND rgt.language = :language
+                AND rg.active = 1
 
             LIMIT 1
         ";

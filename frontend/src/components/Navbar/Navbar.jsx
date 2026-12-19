@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 
 import Container from "../UI/Container/Container";
@@ -27,15 +26,11 @@ function Navbar() {
                         <Link to="/">
 
                             <span className="logo-circle">
-
                                 IAI
-
                             </span>
 
                             <span>
-
                                 Instituto IAI
-
                             </span>
 
                         </Link>
@@ -65,7 +60,13 @@ function Navbar() {
                             </li>
 
                             <li>
-                                 <Link to="/investigaciones">
+                                <Link to="/patentes">
+                                    {t.navbar.patents}
+                                </Link>
+                            </li>
+
+                            <li>
+                                <Link to="/investigaciones">
                                     {t.navbar.research}
                                 </Link>
                             </li>
@@ -87,39 +88,49 @@ function Navbar() {
                             {!user ? (
 
                                 <li className="institutional-access">
+
                                     <Link to="/login">
                                         login
                                     </Link>
+
                                 </li>
 
                             ) : (
 
                                 <>
+
                                     {user.role === "Administrador" && (
+
                                         <li>
                                             <Link to="/admin">
                                                 Admin
                                             </Link>
                                         </li>
+
                                     )}
 
                                     {user.role === "Editor" && (
+
                                         <li>
                                             <Link to="/admin/news">
                                                 Noticias
                                             </Link>
                                         </li>
+
                                     )}
 
                                     {user.role === "Investigador" && (
+
                                         <li>
                                             <Link to="/mi-cuenta">
                                                 Mi espacio
                                             </Link>
                                         </li>
+
                                     )}
 
                                     <li>
+
                                         <button
                                             type="button"
                                             className="logout-button"
@@ -127,7 +138,9 @@ function Navbar() {
                                         >
                                             Cerrar sesión
                                         </button>
+
                                     </li>
+
                                 </>
 
                             )}

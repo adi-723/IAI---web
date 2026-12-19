@@ -8,6 +8,7 @@ const es = {
         news: "Noticias",
         research: "Investigaciones",
         users: "Usuarios",
+        patents: "Patentes",
         exit: "Salir del panel"
     },
 

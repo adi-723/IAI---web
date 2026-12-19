@@ -1,0 +1,573 @@
+/* =========================================
+   PÁGINA DE INVESTIGADORES
+========================================= */
+
+.investigators-page {
+    width: 100%;
+}
+
+/* =========================================
+   ALERTAS
+========================================= */
+
+.investigator-alert {
+    padding: 13px 16px;
+    margin-bottom: 20px;
+
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.investigator-alert.success {
+    color: #166534;
+    background-color: #dcfce7;
+    border: 1px solid #bbf7d0;
+}
+
+.investigator-alert.error {
+    color: #991b1b;
+    background-color: #fee2e2;
+    border: 1px solid #fecaca;
+}
+
+/* =========================================
+   TABLA DE INVESTIGADORES
+========================================= */
+
+.investigator-empty {
+    padding: 35px !important;
+    text-align: center;
+    color: #9ca3af !important;
+}
+
+.investigator-name {
+    color: #111827;
+    font-weight: 600;
+}
+
+.investigator-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.investigator-edit-button,
+.investigator-delete-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 7px 12px;
+
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.investigator-edit-button {
+    color: #2563eb;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+}
+
+.investigator-edit-button:hover {
+    background-color: #dbeafe;
+}
+
+.investigator-delete-button {
+    color: #dc2626;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.investigator-delete-button:hover {
+    background-color: #fee2e2;
+}
+
+/* =========================================
+   MODAL
+========================================= */
+
+.investigator-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    background-color: rgba(17, 24, 39, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.investigator-modal {
+    width: 100%;
+    max-width: 850px;
+    max-height: 90vh;
+
+    display: flex;
+    flex-direction: column;
+
+    background-color: #ffffff;
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+
+    animation: investigatorModalAppear 0.2s ease;
+}
+
+@keyframes investigatorModalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   ENCABEZADO DEL MODAL
+========================================= */
+
+.investigator-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 22px 25px;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.investigator-modal-header h2 {
+    margin: 0;
+    color: #111827;
+    font-size: 21px;
+}
+
+.investigator-close-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 34px;
+    height: 34px;
+
+    color: #6b7280;
+    background-color: transparent;
+
+    border: none;
+    border-radius: 6px;
+
+    font-size: 23px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.investigator-close-button:hover {
+    color: #111827;
+    background-color: #f3f4f6;
+}
+
+/* =========================================
+   FORMULARIO
+========================================= */
+
+.investigator-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+
+    padding: 25px;
+
+    overflow-y: auto;
+}
+
+.investigator-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.investigator-form-field.full {
+    grid-column: 1 / -1;
+}
+
+.investigator-form-field label {
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.investigator-form-field input,
+.investigator-form-field select,
+.investigator-form-field textarea {
+    width: 100%;
+    padding: 11px 12px;
+
+    color: #111827;
+    background-color: #ffffff;
+
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.investigator-form-field input:focus,
+.investigator-form-field select:focus,
+.investigator-form-field textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.investigator-form-field textarea {
+    min-height: 110px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.investigator-form-field input::placeholder,
+.investigator-form-field textarea::placeholder {
+    color: #9ca3af;
+}
+
+/* =========================================
+   CONTROL DE IMAGEN
+========================================= */
+
+.investigator-image-control {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.investigator-image-select {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.investigator-image-path {
+    flex: 1;
+    min-width: 150px;
+
+    padding: 11px 12px;
+
+    color: #4b5563;
+    background-color: #f9fafb;
+
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+
+    font-size: 13px;
+}
+
+.investigator-image-file-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 10px 15px;
+
+    color: #2563eb;
+    background-color: #eff6ff;
+
+    border: 1px solid #bfdbfe;
+    border-radius: 7px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.investigator-image-file-icon:hover {
+    background-color: #dbeafe;
+}
+
+.investigator-image-remove {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 38px;
+    height: 38px;
+
+    color: #dc2626;
+    background-color: #fef2f2;
+
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.investigator-image-remove:hover {
+    background-color: #fee2e2;
+}
+
+/* =========================================
+   ACCIONES DEL FORMULARIO
+========================================= */
+
+.investigator-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+
+    padding: 18px 25px;
+
+    border-top: 1px solid #e5e7eb;
+    background-color: #f9fafb;
+}
+
+.investigator-cancel-button,
+.investigator-save-button {
+    padding: 10px 20px;
+
+    border-radius: 7px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.investigator-cancel-button {
+    color: #374151;
+    background-color: #ffffff;
+    border: 1px solid #d1d5db;
+}
+
+.investigator-cancel-button:hover {
+    background-color: #f3f4f6;
+}
+
+.investigator-save-button {
+    color: #ffffff;
+    background-color: #2563eb;
+    border: 1px solid #2563eb;
+}
+
+.investigator-save-button:hover {
+    background-color: #1d4ed8;
+}
+
+.investigator-save-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   MODAL DE CONFIRMACIÓN
+========================================= */
+
+.investigator-confirm-modal {
+    width: 100%;
+    max-width: 430px;
+
+    padding: 30px;
+
+    background-color: #ffffff;
+    border-radius: 14px;
+
+    text-align: center;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+}
+
+.investigator-delete-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 55px;
+    height: 55px;
+
+    margin: 0 auto 18px;
+
+    color: #dc2626;
+    background-color: #fee2e2;
+
+    border-radius: 50%;
+
+    font-size: 25px;
+}
+
+.investigator-confirm-modal h3 {
+    margin: 0 0 10px;
+    color: #111827;
+    font-size: 20px;
+}
+
+.investigator-confirm-modal p {
+    margin: 0 0 25px;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.investigator-danger-button {
+    padding: 10px 18px;
+
+    color: #ffffff;
+    background-color: #dc2626;
+
+    border: none;
+    border-radius: 7px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.investigator-danger-button:hover {
+    background-color: #b91c1c;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 650px) {
+
+    .investigator-modal {
+        max-height: 95vh;
+    }
+
+    .investigator-form-grid {
+        grid-template-columns: 1fr;
+        padding: 18px;
+        gap: 16px;
+    }
+
+    .investigator-form-field.full {
+        grid-column: auto;
+    }
+
+    .investigator-modal-header {
+        padding: 18px;
+    }
+
+    .investigator-form-actions {
+        padding: 15px 18px;
+        flex-direction: column-reverse;
+    }
+
+    .investigator-cancel-button,
+    .investigator-save-button {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   DESPLAZAMIENTO DEL MODAL
+========================================= */
+
+.investigator-modal {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 850px;
+
+    max-height: 92vh;
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+/* El formulario ocupa el espacio disponible */
+
+.investigator-modal > form {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+/* Encabezado fijo */
+
+.investigator-modal-header {
+    flex-shrink: 0;
+}
+
+/* Únicamente se desplazan los campos */
+
+.investigator-form-grid {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    overscroll-behavior: contain;
+}
+
+/* Barra de desplazamiento */
+
+.investigator-form-grid::-webkit-scrollbar {
+    width: 8px;
+}
+
+.investigator-form-grid::-webkit-scrollbar-track {
+    background: #f3f4f6;
+}
+
+.investigator-form-grid::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.investigator-form-grid::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Botones siempre visibles */
+
+.investigator-form-actions {
+    flex-shrink: 0;
+}
+
+/* Pantallas pequeñas */
+
+@media (max-width: 650px) {
+
+    .investigator-modal {
+        max-height: 95vh;
+    }
+
+    .investigator-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+}

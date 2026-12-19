@@ -1,0 +1,68 @@
+.patent-profile {
+
+    padding: 70px 0;
+
+}
+
+.patent-profile h1 {
+
+    font-size: 42px;
+
+    color: #003366;
+
+    margin-bottom: 20px;
+
+    line-height: 1.3;
+
+}
+
+.patent-profile-status {
+
+    display: inline-block;
+
+    padding: 8px 16px;
+
+    background: #eff6ff;
+
+    color: #1d4ed8;
+
+    border-radius: 20px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    margin-bottom: 25px;
+
+}
+
+.patent-profile .card {
+
+    margin-top: 25px;
+
+}
+
+.patent-profile .card h2 {
+
+    color: #003366;
+
+    font-size: 22px;
+
+    margin-bottom: 15px;
+
+}
+
+.patent-profile .card p,
+.patent-profile .card li {
+
+    color: #4b5563;
+
+    line-height: 1.8;
+
+}
+
+.patent-profile .card ul {
+
+    padding-left: 25px;
+
+}
