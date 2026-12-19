@@ -8,6 +8,7 @@ const en = {
         news: "News",
         research: "Research",
         users: "Users",
+        patents: "Patents",
         exit: "Exit panel"
     },
 
@@ -64,19 +65,68 @@ const en = {
     },
 
     papers: {
+
         title: "Papers",
+
         description: "Manage the Institute's scientific publications.",
+
         add: "Add paper",
 
         titleColumn: "Title",
+
         researchers: "Researchers",
+
         year: "Year",
+
         status: "Status",
+
         actions: "Actions",
 
         published: "Published",
+
         edit: "Edit",
-        delete: "Delete"
+
+        delete: "Delete",
+
+
+        // PDF upload
+
+        uploadDescription:
+            "Select the publication PDF. The paper information will be analyzed automatically.",
+
+        pdfFile:
+            "PDF file",
+
+        pdfHelp:
+            "Only PDF files up to 20 MB are allowed.",
+
+        selectedFile:
+            "Selected file:",
+
+        requiredPdf:
+            "You must select a PDF file.",
+
+        invalidPdf:
+            "The selected file must be a PDF.",
+
+        pdfTooLarge:
+            "The PDF cannot exceed 20 MB.",
+
+        upload:
+            "Upload PDF",
+
+        uploading:
+            "Uploading PDF...",
+
+        uploadSuccess:
+            "PDF uploaded successfully.",
+
+        uploadError:
+            "The PDF could not be uploaded.",
+
+        cancel:
+            "Cancel"
+
     },
 
     news: {
@@ -110,7 +160,7 @@ const en = {
         currentLanguage: "Current language",
         otherLanguageNotice: "The version in the other language will be generated automatically.",
 
-        titleField: "Title",
+        titleField: "News",
         summary: "Summary",
         contentField: "Content",
 
@@ -192,6 +242,27 @@ const en = {
         active: "Active",
         edit: "Edit",
         delete: "Delete"
+    },
+
+    login: {
+        back: "Back to home",
+        title: "Institutional Login",
+        description: "Institute for Advanced Research",
+
+        email: "Email address",
+        emailPlaceholder: "admin@academicos.uta.cl",
+
+        password: "Password",
+
+        submit: "Sign in",
+        loading: "Signing in...",
+
+        errors: {
+            invalidCredentials: "Incorrect email or password.",
+            disabledAccount: "This account is disabled.",
+            verifyEmail: "You must verify your institutional email.",
+            unauthorizedRole: "This account role is not authorized."
+        }
     }
 
 };

@@ -6,7 +6,9 @@ const navbar = {
 
     papers: "Papers",
 
-    investigators: "Investigadores",
+    patents: "Patentes",
+
+    investigators: "Personal",
 
     news: "Noticias",
 

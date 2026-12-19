@@ -1,0 +1,496 @@
+/* =====================================
+   PÁGINA PRINCIPAL
+===================================== */
+
+.patents-page {
+    padding: 25px;
+    color: #111827;
+    font-family: Arial, sans-serif;
+}
+
+.patents-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.patents-header h1 {
+    font-size: 27px;
+    margin: 0 0 8px;
+}
+
+.patents-header p {
+    color: #6b7280;
+    margin: 0;
+    font-size: 14px;
+}
+
+/* =====================================
+   BOTONES
+===================================== */
+
+.patent-primary-button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 11px 17px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.patent-primary-button:hover {
+    background: #1d4ed8;
+}
+
+.patent-primary-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.patent-secondary-button {
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 8px 11px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.patent-secondary-button:hover {
+    background: #dbeafe;
+}
+
+.patent-edit-button {
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+    padding: 7px 11px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.patent-delete-button {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 7px 11px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.patent-cancel-button {
+    background: #f3f4f6;
+    color: #374151;
+    border: none;
+    padding: 10px 17px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.patent-remove-button {
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    border-radius: 5px;
+    width: 30px;
+    height: 30px;
+    font-size: 20px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* =====================================
+   FILTROS
+===================================== */
+
+.patents-filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.patents-filters input {
+    flex: 1;
+}
+
+.patents-filters input,
+.patents-filters select {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+    background: white;
+}
+
+.patents-filters input:focus,
+.patents-filters select:focus {
+    border-color: #2563eb;
+}
+
+/* =====================================
+   TABLA
+===================================== */
+
+.patents-table-container {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    overflow-x: auto;
+}
+
+.patents-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.patents-table th {
+    background: #f9fafb;
+    color: #4b5563;
+    text-align: left;
+    padding: 14px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.patents-table td {
+    padding: 15px 14px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.patents-table td strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.patents-table td small {
+    display: block;
+    color: #6b7280;
+    max-width: 350px;
+    line-height: 1.4;
+}
+
+.patent-actions {
+    display: flex;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.patents-empty {
+    text-align: center;
+    padding: 40px;
+    color: #6b7280;
+}
+
+/* =====================================
+   ESTADOS
+===================================== */
+
+.patent-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.patent-status.pending {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+.patent-status.published {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.patent-status.granted {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.patent-status.rejected {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+/* =====================================
+   MENSAJES
+===================================== */
+
+.patent-message {
+    padding: 12px 15px;
+    border-radius: 7px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.patent-message.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.patent-message.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* =====================================
+   MODAL
+===================================== */
+
+.patent-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.patent-modal {
+    background: white;
+    width: 100%;
+    max-width: 850px;
+    max-height: 90vh;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+.patent-modal-header {
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.patent-modal-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.patent-modal-header button {
+    background: transparent;
+    border: none;
+    font-size: 27px;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.patent-modal form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+}
+
+.patent-form-content {
+    padding: 22px 24px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.patent-form-content h3 {
+    font-size: 15px;
+    margin: 22px 0 14px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.patent-form-content h3:first-of-type {
+    margin-top: 0;
+}
+
+.patent-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 15px;
+}
+
+.patent-form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.patent-form-group input,
+.patent-form-group textarea,
+.patent-form-group select,
+.patent-form-content > select {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 13px;
+    outline: none;
+    font-family: Arial, sans-serif;
+}
+
+.patent-form-group input:focus,
+.patent-form-group textarea:focus,
+.patent-form-group select:focus,
+.patent-form-content > select:focus {
+    border-color: #2563eb;
+}
+
+.patent-form-group textarea {
+    resize: vertical;
+}
+
+.patent-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+/* =====================================
+   INVENTORES Y TITULARES
+===================================== */
+
+.patent-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 22px;
+    margin-bottom: 13px;
+}
+
+.patent-section-header h3 {
+    margin: 0;
+    border: none;
+    padding: 0;
+}
+
+.patent-section-header > div {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.patent-relation-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 11px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+}
+
+.patent-relation-item input,
+.patent-relation-item select {
+    flex: 1;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.patent-help-text {
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+/* =====================================
+   CLASIFICACIONES
+===================================== */
+
+.patent-selected-classifications {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.patent-selected-classifications span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.patent-selected-classifications button {
+    background: transparent;
+    border: none;
+    color: #1d4ed8;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+/* =====================================
+   FOOTER MODAL
+===================================== */
+
+.patent-modal-footer {
+    padding: 16px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #e5e7eb;
+    background: white;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 700px) {
+
+    .patents-page {
+        padding: 15px;
+    }
+
+    .patents-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .patents-filters {
+        flex-direction: column;
+    }
+
+    .patent-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .patent-section-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .patent-modal-overlay {
+        padding: 8px;
+    }
+
+    .patent-modal {
+        max-height: 96vh;
+    }
+
+}

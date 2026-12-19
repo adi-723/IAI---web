@@ -1,0 +1,438 @@
+/* =========================================
+   MODAL DE GRUPOS DE INVESTIGACIÓN
+========================================= */
+
+.research-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    background-color: rgba(17, 24, 39, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.research-modal {
+    width: 100%;
+    max-width: 700px;
+    max-height: 90vh;
+
+    display: flex;
+    flex-direction: column;
+
+    background-color: #ffffff;
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+
+    animation: researchModalAppear 0.2s ease;
+}
+
+@keyframes researchModalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   ENCABEZADO
+========================================= */
+
+.research-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 22px 25px;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.research-modal-header h2 {
+    margin: 0;
+    color: #111827;
+    font-size: 21px;
+}
+
+.research-modal-close {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 34px;
+    height: 34px;
+
+    color: #6b7280;
+    background-color: transparent;
+
+    border: none;
+    border-radius: 6px;
+
+    font-size: 23px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.research-modal-close:hover {
+    color: #111827;
+    background-color: #f3f4f6;
+}
+
+/* =========================================
+   CUERPO DEL MODAL
+========================================= */
+
+.research-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    padding: 25px;
+
+    overflow-y: auto;
+}
+
+.research-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.research-form-field label {
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.research-form-field input,
+.research-form-field textarea,
+.research-form-field select {
+    width: 100%;
+    padding: 11px 12px;
+
+    color: #111827;
+    background-color: #ffffff;
+
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.research-form-field input:focus,
+.research-form-field textarea:focus,
+.research-form-field select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.research-form-field textarea {
+    min-height: 110px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.research-form-field input::placeholder,
+.research-form-field textarea::placeholder {
+    color: #9ca3af;
+}
+
+/* =========================================
+   SELECTOR DE IMAGEN
+========================================= */
+
+.research-image-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.research-image-input-wrapper input[type="text"] {
+    flex: 1;
+    min-width: 150px;
+}
+
+.research-image-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 10px 15px;
+
+    color: #2563eb;
+    background-color: #eff6ff;
+
+    border: 1px solid #bfdbfe;
+    border-radius: 7px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.research-image-button:hover {
+    background-color: #dbeafe;
+}
+
+.research-image-delete {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 38px;
+    height: 38px;
+
+    color: #dc2626;
+    background-color: #fef2f2;
+
+    border: 1px solid #fecaca;
+    border-radius: 7px;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.research-image-delete:hover {
+    background-color: #fee2e2;
+}
+
+.research-image-name {
+    display: block;
+    margin-top: 5px;
+
+    color: #6b7280;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   FOOTER DEL MODAL
+========================================= */
+
+.research-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+
+    padding: 18px 25px;
+
+    background-color: #f9fafb;
+    border-top: 1px solid #e5e7eb;
+}
+
+.research-secondary-button {
+    padding: 10px 18px;
+
+    color: #374151;
+    background-color: #ffffff;
+
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.research-secondary-button:hover {
+    background-color: #f3f4f6;
+}
+
+.research-modal-footer button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+
+    .research-modal {
+        max-height: 95vh;
+    }
+
+    .research-modal-header {
+        padding: 18px;
+    }
+
+    .research-modal-body {
+        padding: 18px;
+    }
+
+    .research-modal-footer {
+        padding: 15px 18px;
+        flex-direction: column-reverse;
+    }
+
+    .research-modal-footer button {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   MODAL DE CONFIRMACIÓN
+========================================= */
+
+.research-confirm-modal {
+    width: 100%;
+    max-width: 480px;
+    padding: 28px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+    box-sizing: border-box;
+}
+
+.research-confirm-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.research-confirm-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    color: #dc2626;
+    background-color: #fee2e2;
+    border-radius: 50%;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.research-confirm-header h2 {
+    margin: 0 0 8px;
+    color: #111827;
+    font-size: 19px;
+}
+
+.research-confirm-header p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.research-confirm-content {
+    padding: 15px;
+    margin-bottom: 24px;
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.research-confirm-content strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #111827;
+    font-size: 14px;
+}
+
+.research-confirm-content p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.research-confirm-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+}
+
+.research-danger-button {
+    padding: 10px 16px;
+    color: #ffffff;
+    background-color: #dc2626;
+    border: 1px solid #dc2626;
+    border-radius: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.research-danger-button:hover {
+    background-color: #b91c1c;
+}
+
+.research-danger-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   ACCIONES DESHABILITADAS
+========================================= */
+
+.admin-action-button:disabled,
+.admin-delete-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.admin-action-button:disabled:hover,
+.admin-delete-button:disabled:hover {
+    background-color: transparent;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 500px) {
+
+    .research-confirm-modal {
+        padding: 20px;
+        margin: 0 15px;
+    }
+
+    .research-confirm-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .research-confirm-footer button {
+        width: 100%;
+    }
+
+}
+
+/* Separación entre botones de acciones */
+.admin-table td:last-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}

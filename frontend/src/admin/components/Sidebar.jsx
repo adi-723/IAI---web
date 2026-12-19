@@ -10,20 +10,16 @@ import "../styles/Sidebar.css";
 
 function Sidebar() {
 
-    // Obtenemos el idioma que está usando actualmente
-    // toda la aplicación.
+    // Obtenemos el idioma actual de la aplicación.
     const { language } = useLanguage();
 
-
-    // Seleccionamos las traducciones del Admin
-    // según el idioma actual.
+    // Seleccionamos las traducciones del administrador.
     const t = language === "es" ? es : en;
 
 
     return (
 
         <aside className="admin-sidebar">
-
 
             {/* LOGO */}
 
@@ -32,7 +28,6 @@ function Sidebar() {
                 <span className="admin-logo-circle">
                     IAI
                 </span>
-
 
                 <div>
 
@@ -49,19 +44,15 @@ function Sidebar() {
             </div>
 
 
-
             {/* NAVEGACIÓN */}
 
             <nav className="admin-navigation">
-
 
                 {/* DASHBOARD */}
 
                 <NavLink to="/admin" end>
 
-                    <span>
-                        ▣
-                    </span>
+                    <span>▣</span>
 
                     <span>
                         {t.sidebar.dashboard}
@@ -70,14 +61,11 @@ function Sidebar() {
                 </NavLink>
 
 
-
                 {/* INVESTIGADORES */}
 
                 <NavLink to="/admin/investigators">
 
-                    <span>
-                        👨‍🔬
-                    </span>
+                    <span>👨‍🔬</span>
 
                     <span>
                         {t.sidebar.investigators}
@@ -86,14 +74,11 @@ function Sidebar() {
                 </NavLink>
 
 
-
                 {/* PAPERS */}
 
                 <NavLink to="/admin/papers">
 
-                    <span>
-                        📄
-                    </span>
+                    <span>📄</span>
 
                     <span>
                         {t.sidebar.papers}
@@ -102,14 +87,24 @@ function Sidebar() {
                 </NavLink>
 
 
+                {/* PATENTES */}
+
+                <NavLink to="/admin/patents">
+
+                    <span>📜</span>
+
+                    <span>
+                        {t.sidebar.patents || "Patentes"}
+                    </span>
+
+                </NavLink>
+
 
                 {/* NOTICIAS */}
 
                 <NavLink to="/admin/news">
 
-                    <span>
-                        📰
-                    </span>
+                    <span>📰</span>
 
                     <span>
                         {t.sidebar.news}
@@ -118,14 +113,11 @@ function Sidebar() {
                 </NavLink>
 
 
-
                 {/* INVESTIGACIONES */}
 
                 <NavLink to="/admin/research-groups">
 
-                    <span>
-                        🔬
-                    </span>
+                    <span>🔬</span>
 
                     <span>
                         {t.sidebar.research}
@@ -134,14 +126,11 @@ function Sidebar() {
                 </NavLink>
 
 
-
                 {/* USUARIOS */}
 
                 <NavLink to="/admin/users">
 
-                    <span>
-                        👤
-                    </span>
+                    <span>👤</span>
 
                     <span>
                         {t.sidebar.users}
@@ -152,16 +141,13 @@ function Sidebar() {
             </nav>
 
 
-
             {/* SALIR */}
 
             <div className="admin-sidebar-footer">
 
                 <NavLink to="/">
 
-                    <span>
-                        ←
-                    </span>
+                    <span>←</span>
 
                     <span>
                         {t.sidebar.exit}
@@ -170,7 +156,6 @@ function Sidebar() {
                 </NavLink>
 
             </div>
-
 
         </aside>
 

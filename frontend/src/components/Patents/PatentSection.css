@@ -1,0 +1,214 @@
+.patent-section {
+    padding: 35px 0 85px;
+    font-family: Arial, sans-serif;
+}
+
+/* Encabezado */
+
+.patent-section-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.patent-section-header h2 {
+    display: block;
+    color: #003366;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0;
+}
+
+.patent-section-header p {
+    display: block;
+    color: #6b7280;
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* Tarjetas */
+
+.patent-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.patent-card {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.patent-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 24px rgba(0, 0, 0, 0.09);
+}
+
+.patent-card-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+/* Clasificaciones */
+
+.patent-card-classifications {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.patent-classification-tag {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Título y resumen */
+
+.patent-card h3 {
+    color: #1f2937;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin: 0 0 12px;
+}
+
+.patent-card-summary {
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 20px;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Información */
+
+.patent-card-information {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 15px;
+    margin-top: auto;
+}
+
+.patent-card-information p {
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 9px;
+}
+
+.patent-card-information strong {
+    color: #374151;
+}
+
+/* Botón */
+
+.patent-details-button {
+    display: block;
+    text-align: center;
+    background: #003366;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 7px;
+    margin-top: 18px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.patent-details-button:hover {
+    background: #00509e;
+}
+
+/* Mensajes */
+
+.patent-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    min-height: 180px;
+    padding: 35px 20px;
+    box-sizing: border-box;
+
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.patent-empty-icon {
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.patent-empty-state h3 {
+    color: #374151;
+    font-size: 18px;
+    margin: 0 0 10px;
+}
+
+.patent-empty-state p {
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.patent-error {
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+.patent-error p {
+    color: #dc2626;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+    .patent-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .patent-section {
+        padding: 25px 0 55px;
+    }
+
+    .patent-section-header h2 {
+        font-size: 24px;
+    }
+
+    .patent-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .patent-card-content {
+        padding: 20px;
+    }
+}

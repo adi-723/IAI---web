@@ -1,0 +1,168 @@
+<?php
+
+header("Access-Control-Allow-Origin: http://localhost:5173");
+header("Access-Control-Allow-Methods: POST, OPTIONS");
+header("Access-Control-Allow-Headers: Content-Type");
+header("Content-Type: application/json; charset=UTF-8");
+
+/*
+|--------------------------------------------------------------------------
+| OPTIONS
+|--------------------------------------------------------------------------
+*/
+
+if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
+    http_response_code(200);
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Método
+|--------------------------------------------------------------------------
+*/
+
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    http_response_code(405);
+
+    echo json_encode([
+        "message" => "Método no permitido."
+    ], JSON_UNESCAPED_UNICODE);
+
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Comprobar imagen
+|--------------------------------------------------------------------------
+*/
+
+if (!isset($_FILES["image"])) {
+    http_response_code(400);
+
+    echo json_encode([
+        "message" => "No se recibió ninguna imagen."
+    ], JSON_UNESCAPED_UNICODE);
+
+    exit;
+}
+
+$image = $_FILES["image"];
+
+/*
+|--------------------------------------------------------------------------
+| Error de subida
+|--------------------------------------------------------------------------
+*/
+
+if ($image["error"] !== UPLOAD_ERR_OK) {
+    http_response_code(400);
+
+    echo json_encode([
+        "message" => "Ocurrió un error al subir la imagen."
+    ], JSON_UNESCAPED_UNICODE);
+
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Validar tipo de imagen
+|--------------------------------------------------------------------------
+*/
+
+$allowedTypes = [
+    "image/jpeg" => "jpg",
+    "image/png"  => "png",
+    "image/webp" => "webp",
+    "image/gif"  => "gif"
+];
+
+$fileInfo = finfo_open(FILEINFO_MIME_TYPE);
+$mimeType = finfo_file($fileInfo, $image["tmp_name"]);
+finfo_close($fileInfo);
+
+if (!isset($allowedTypes[$mimeType])) {
+    http_response_code(400);
+
+    echo json_encode([
+        "message" => "El formato de imagen no está permitido."
+    ], JSON_UNESCAPED_UNICODE);
+
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Nombre nuevo
+|--------------------------------------------------------------------------
+*/
+
+$extension = $allowedTypes[$mimeType];
+
+$fileName = uniqid("research_", true) . "." . $extension;
+
+/*
+|--------------------------------------------------------------------------
+| Carpeta frontend
+|--------------------------------------------------------------------------
+*/
+
+$uploadDirectory =
+    __DIR__ . "/../../../frontend/public/images/research/";
+
+/*
+|--------------------------------------------------------------------------
+| Crear carpeta si no existe
+|--------------------------------------------------------------------------
+*/
+
+if (!is_dir($uploadDirectory)) {
+    if (!mkdir($uploadDirectory, 0777, true)) {
+        http_response_code(500);
+
+        echo json_encode([
+            "message" => "No se pudo crear la carpeta de imágenes."
+        ], JSON_UNESCAPED_UNICODE);
+
+        exit;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Guardar imagen
+|--------------------------------------------------------------------------
+*/
+
+$filePath = $uploadDirectory . $fileName;
+
+if (!move_uploaded_file($image["tmp_name"], $filePath)) {
+    http_response_code(500);
+
+    echo json_encode([
+        "message" => "No se pudo guardar la imagen."
+    ], JSON_UNESCAPED_UNICODE);
+
+    exit;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Ruta pública
+|--------------------------------------------------------------------------
+*/
+
+$imageUrl = "/images/research/" . $fileName;
+
+/*
+|--------------------------------------------------------------------------
+| Respuesta
+|--------------------------------------------------------------------------
+*/
+
+echo json_encode([
+    "message" => "Imagen subida correctamente.",
+    "image" => $imageUrl
+], JSON_UNESCAPED_UNICODE);

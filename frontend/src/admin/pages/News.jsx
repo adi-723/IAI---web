@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useRef, useState } from "react";
 
 import AdminLayout from "../components/AdminLayout";
 
@@ -8,6 +9,7 @@ import es from "../translations/es";
 import en from "../translations/en";
 
 import "../styles/AdminPages.css";
+import "../styles/AdminNews.css";
 
 const API_URL = "http://localhost:5000/api/news";
 
@@ -20,6 +22,13 @@ function News() {
     const { language } = useLanguage();
 
     const t = language === "es" ? es : en;
+
+
+    // ------------------------------------------------
+    // REFERENCIA AL INPUT DE IMAGEN
+    // ------------------------------------------------
+
+    const imageInputRef = useRef(null);
 
 
     // ------------------------------------------------
@@ -37,7 +46,6 @@ function News() {
     const [imageFile, setImageFile] = useState(null);
 
     const [uploadingImage, setUploadingImage] = useState(false);
-
 
     const [formData, setFormData] = useState({
 
@@ -77,28 +85,21 @@ function News() {
                 `${API_URL}/getAll.php?language=${language}`
             );
 
-
             if (!response.ok) {
 
-                throw new Error(
-                    t.news.loadError
-                );
+                throw new Error(t.news.loadError);
 
             }
 
-
             const data = await response.json();
 
-            setNews(data);
-
+            setNews(Array.isArray(data) ? data : []);
 
         } catch (error) {
 
             console.error(error);
 
-            setError(
-                t.news.loadError
-            );
+            setError(t.news.loadError);
 
         } finally {
 
@@ -136,21 +137,17 @@ function News() {
 
         const file = event.target.files[0];
 
-
         if (!file) {
 
             return;
 
         }
 
-
         // Comprobar que sea una imagen
 
         if (!file.type.startsWith("image/")) {
 
-            alert(
-                t.news.invalidImage
-            );
+            alert(t.news.invalidImage);
 
             event.target.value = "";
 
@@ -158,21 +155,17 @@ function News() {
 
         }
 
-
         setImageFile(file);
 
         setUploadingImage(true);
 
+        setError("");
 
         try {
 
             const imageData = new FormData();
 
-            imageData.append(
-                "image",
-                file
-            );
-
+            imageData.append("image", file);
 
             const response = await fetch(
                 `${API_URL}/uploadImage.php`,
@@ -181,7 +174,6 @@ function News() {
                     body: imageData
                 }
             );
-
 
             let data = {};
 
@@ -195,18 +187,13 @@ function News() {
 
             }
 
+            if (!response.ok || !data.image) {
 
-            if (!response.ok) {
-
-                throw new Error(
-                    t.news.uploadError
-                );
+                throw new Error(t.news.uploadError);
 
             }
 
-
-            // Guardamos automáticamente
-            // la ruta que devuelve PHP
+            // Guardar automáticamente la ruta devuelta por PHP
 
             setFormData((previousData) => ({
 
@@ -216,20 +203,54 @@ function News() {
 
             }));
 
-
         } catch (error) {
 
             console.error(error);
 
-            alert(
-                t.news.uploadError
-            );
+            alert(t.news.uploadError);
 
             setImageFile(null);
+
+            if (imageInputRef.current) {
+
+                imageInputRef.current.value = "";
+
+            }
 
         } finally {
 
             setUploadingImage(false);
+
+        }
+
+    }
+
+
+    // ------------------------------------------------
+    // QUITAR IMAGEN
+    // ------------------------------------------------
+
+    function handleRemoveImage() {
+
+        if (uploadingImage) {
+
+            return;
+
+        }
+
+        setImageFile(null);
+
+        setFormData((previousData) => ({
+
+            ...previousData,
+
+            image: ""
+
+        }));
+
+        if (imageInputRef.current) {
+
+            imageInputRef.current.value = "";
 
         }
 
@@ -244,58 +265,53 @@ function News() {
 
         event.preventDefault();
 
-
         // Validar título
 
         if (!formData.title.trim()) {
 
-            alert(
-                t.news.requiredTitle
-            );
+            alert(t.news.requiredTitle);
 
             return;
 
         }
-
 
         // Validar resumen
 
         if (!formData.summary.trim()) {
 
-            alert(
-                t.news.requiredSummary
-            );
+            alert(t.news.requiredSummary);
 
             return;
 
         }
-
 
         // Validar contenido
 
         if (!formData.content.trim()) {
 
-            alert(
-                t.news.requiredContent
-            );
+            alert(t.news.requiredContent);
 
             return;
 
         }
-
 
         // Validar fecha
 
         if (!formData.publish_date) {
 
-            alert(
-                t.news.requiredDate
-            );
+            alert(t.news.requiredDate);
 
             return;
 
         }
 
+        // Evitar guardar mientras se sube la imagen
+
+        if (uploadingImage) {
+
+            return;
+
+        }
 
         try {
 
@@ -312,8 +328,7 @@ function News() {
 
                         image: formData.image,
 
-                        publish_date:
-                            formData.publish_date,
+                        publish_date: formData.publish_date,
 
                         language: language,
 
@@ -328,7 +343,6 @@ function News() {
                 }
             );
 
-
             let data = {};
 
             try {
@@ -341,20 +355,15 @@ function News() {
 
             }
 
-
-            if (!response.ok) {
+            if (!response.ok || data.success === false) {
 
                 throw new Error(
-                    t.news.createError
+                    data.message || t.news.createError
                 );
 
             }
 
-
-            alert(
-                t.news.createdSuccess
-            );
-
+            alert(t.news.createdSuccess);
 
             setShowForm(false);
 
@@ -362,13 +371,12 @@ function News() {
 
             obtenerNoticias();
 
-
         } catch (error) {
 
             console.error(error);
 
             alert(
-                t.news.createError
+                error.message || t.news.createError
             );
 
         }
@@ -396,8 +404,13 @@ function News() {
 
         });
 
-
         setImageFile(null);
+
+        if (imageInputRef.current) {
+
+            imageInputRef.current.value = "";
+
+        }
 
     }
 
@@ -412,13 +425,11 @@ function News() {
             t.news.confirmDelete
         );
 
-
         if (!confirmar) {
 
             return;
 
         }
-
 
         try {
 
@@ -428,7 +439,6 @@ function News() {
                     method: "DELETE"
                 }
             );
-
 
             let data = {};
 
@@ -442,31 +452,23 @@ function News() {
 
             }
 
-
-            if (!response.ok) {
+            if (!response.ok || data.success === false) {
 
                 throw new Error(
-                    t.news.deleteError
+                    data.message || t.news.deleteError
                 );
 
             }
 
-
-            alert(
-                t.news.deletedSuccess
-            );
-
+            alert(t.news.deletedSuccess);
 
             obtenerNoticias();
-
 
         } catch (error) {
 
             console.error(error);
 
-            alert(
-                t.news.deleteError
-            );
+            alert(t.news.deleteError);
 
         }
 
@@ -485,16 +487,13 @@ function News() {
 
         }
 
-
         const partes = fecha.split("-");
-
 
         if (partes.length !== 3) {
 
             return fecha;
 
         }
-
 
         return `${partes[2]}/${partes[1]}/${partes[0]}`;
 
@@ -513,22 +512,17 @@ function News() {
 
         }
 
-
-        const fechaPublicacion =
-            new Date(`${fecha}T00:00:00`);
-
+        const fechaPublicacion = new Date(`${fecha}T00:00:00`);
 
         const hoy = new Date();
 
         hoy.setHours(0, 0, 0, 0);
-
 
         if (fechaPublicacion <= hoy) {
 
             return t.news.published;
 
         }
-
 
         return t.news.scheduled;
 
@@ -549,6 +543,25 @@ function News() {
 
 
     // ------------------------------------------------
+    // CERRAR FORMULARIO
+    // ------------------------------------------------
+
+    function cerrarFormulario() {
+
+        if (uploadingImage) {
+
+            return;
+
+        }
+
+        setShowForm(false);
+
+        limpiarFormulario();
+
+    }
+
+
+    // ------------------------------------------------
     // RENDER
     // ------------------------------------------------
 
@@ -557,7 +570,6 @@ function News() {
         <AdminLayout>
 
             <div className="admin-page">
-
 
                 {/* CABECERA */}
 
@@ -575,8 +587,8 @@ function News() {
 
                     </div>
 
-
                     <button
+                        type="button"
                         className="admin-primary-button"
                         onClick={abrirFormulario}
                     >
@@ -648,7 +660,6 @@ function News() {
 
                             </thead>
 
-
                             <tbody>
 
                                 {news.length === 0 ? (
@@ -656,9 +667,7 @@ function News() {
                                     <tr>
 
                                         <td colSpan="4">
-
                                             {t.news.noNews}
-
                                         </td>
 
                                     </tr>
@@ -667,75 +676,50 @@ function News() {
 
                                     news.map((item) => (
 
-                                        <tr
-                                            key={item.id}
-                                        >
+                                        <tr key={item.id}>
 
                                             <td>
                                                 {item.title}
                                             </td>
 
-
                                             <td>
-
-                                                {formatearFecha(
-                                                    item.publish_date
-                                                )}
-
+                                                {formatearFecha(item.publish_date)}
                                             </td>
-
 
                                             <td>
 
                                                 <span
                                                     className={
-                                                        obtenerEstado(
-                                                            item.publish_date
-                                                        ) ===
-                                                        t.news.published
+                                                        obtenerEstado(item.publish_date) === t.news.published
                                                             ? "status-active"
                                                             : "status-pending"
                                                     }
                                                 >
-
-                                                    {
-                                                        obtenerEstado(
-                                                            item.publish_date
-                                                        )
-                                                    }
-
+                                                    {obtenerEstado(item.publish_date)}
                                                 </span>
 
                                             </td>
 
-
                                             <td>
 
                                                 <button
+                                                    type="button"
                                                     className="admin-action-button"
                                                     onClick={() =>
-                                                        alert(
-                                                            t.news.editComingSoon
-                                                        )
+                                                        alert(t.news.editComingSoon)
                                                     }
                                                 >
-
                                                     {t.news.edit}
-
                                                 </button>
 
-
                                                 <button
+                                                    type="button"
                                                     className="admin-delete-button"
                                                     onClick={() =>
-                                                        eliminarNoticia(
-                                                            item.id
-                                                        )
+                                                        eliminarNoticia(item.id)
                                                     }
                                                 >
-
                                                     {t.news.delete}
-
                                                 </button>
 
                                             </td>
@@ -759,10 +743,22 @@ function News() {
 
                 {showForm && (
 
-                    <div className="news-modal-overlay">
+                    <div
+                        className="news-modal-overlay"
+                        onMouseDown={(event) => {
+
+                            if (
+                                event.target === event.currentTarget
+                            ) {
+
+                                cerrarFormulario();
+
+                            }
+
+                        }}
+                    >
 
                         <div className="news-modal">
-
 
                             {/* CABECERA DEL MODAL */}
 
@@ -780,13 +776,11 @@ function News() {
 
                                 </div>
 
-
                                 <button
                                     type="button"
                                     className="news-modal-close"
-                                    onClick={() =>
-                                        setShowForm(false)
-                                    }
+                                    onClick={cerrarFormulario}
+                                    disabled={uploadingImage}
                                 >
                                     ×
                                 </button>
@@ -794,10 +788,7 @@ function News() {
                             </div>
 
 
-                            <form
-                                onSubmit={handleSubmit}
-                            >
-
+                            <form onSubmit={handleSubmit}>
 
                                 {/* INFORMACIÓN GENERAL */}
 
@@ -814,62 +805,55 @@ function News() {
                                         {t.news.image}
                                     </label>
 
+                                    <div className="admin-image-control">
 
-                                    <div className="news-image-input-wrapper">
+                                        {!formData.image && (
+                                            <button
+                                                type="button"
+                                                className="admin-image-button"
+                                                onClick={() => imageInputRef.current?.click()}
+                                                disabled={uploadingImage}
+                                            >
+                                                {uploadingImage
+                                                    ? (language === "es" ? "Subiendo imagen..." : "Uploading image...")
+                                                    : (language === "es" ? "+ Subir imagen" : "+ Upload image")}
+                                            </button>
+                                        )}
+
+                                        {formData.image && (
+                                            <>
+                                                <span className="admin-image-icon">🖼</span>
+
+                                                <span className="admin-image-filename" title={formData.image}>
+                                                    {formData.image.split("/").pop()}
+                                                </span>
+
+                                                <button
+                                                    type="button"
+                                                    className="admin-image-remove"
+                                                    onClick={handleRemoveImage}
+                                                    disabled={uploadingImage}
+                                                    title={language === "es" ? "Quitar imagen" : "Remove image"}
+                                                >
+                                                    🗑
+                                                </button>
+                                            </>
+                                        )}
 
                                         <input
-                                            type="text"
-                                            name="image"
-                                            value={
-                                                uploadingImage
-                                                    ? t.news.uploadingImage
-                                                    : formData.image
-                                            }
-                                            onChange={
-                                                handleChange
-                                            }
-                                            placeholder="/images/news/noticia-1.jpg"
-                                        />
-
-
-                                        <label
-                                            htmlFor="news-image"
-                                            className="news-image-button"
-                                        >
-                                            {t.news.searchImage}
-                                        </label>
-
-
-                                        <input
+                                            ref={imageInputRef}
                                             id="news-image"
                                             type="file"
-                                            accept="image/*"
-                                            onChange={
-                                                handleImageChange
-                                            }
+                                            accept="image/jpeg,image/png,image/webp,image/gif"
+                                            onChange={handleImageChange}
+                                            disabled={uploadingImage}
                                             hidden
                                         />
 
                                     </div>
 
-
-                                    {imageFile && !uploadingImage && (
-
-                                        <p className="news-image-name">
-
-                                            {t.news.fileSelected}
-                                            {" "}
-                                            {imageFile.name}
-
-                                        </p>
-
-                                    )}
-
-
-                                    <p className="news-image-help">
-
+                                    <p className="admin-image-help">
                                         {t.news.imageHelp}
-
                                     </p>
 
 
@@ -879,16 +863,11 @@ function News() {
                                         {t.news.publishDate}
                                     </label>
 
-
                                     <input
                                         type="date"
                                         name="publish_date"
-                                        value={
-                                            formData.publish_date
-                                        }
-                                        onChange={
-                                            handleChange
-                                        }
+                                        value={formData.publish_date}
+                                        onChange={handleChange}
                                         required
                                     />
 
@@ -910,13 +889,11 @@ function News() {
                                         {": "}
 
                                         <strong>
-
                                             {
                                                 language === "es"
                                                     ? "Español"
                                                     : "English"
                                             }
-
                                         </strong>
 
                                         <br />
@@ -926,22 +903,17 @@ function News() {
                                     </p>
 
 
-                                    {/* TITULO */}
+                                    {/* TÍTULO */}
 
                                     <label>
                                         {t.news.titleField}
                                     </label>
 
-
                                     <input
                                         type="text"
                                         name="title"
-                                        value={
-                                            formData.title
-                                        }
-                                        onChange={
-                                            handleChange
-                                        }
+                                        value={formData.title}
+                                        onChange={handleChange}
                                         required
                                     />
 
@@ -952,15 +924,10 @@ function News() {
                                         {t.news.summary}
                                     </label>
 
-
                                     <textarea
                                         name="summary"
-                                        value={
-                                            formData.summary
-                                        }
-                                        onChange={
-                                            handleChange
-                                        }
+                                        value={formData.summary}
+                                        onChange={handleChange}
                                         required
                                     />
 
@@ -971,16 +938,11 @@ function News() {
                                         {t.news.contentField}
                                     </label>
 
-
                                     <textarea
                                         name="content"
                                         className="news-content-textarea"
-                                        value={
-                                            formData.content
-                                        }
-                                        onChange={
-                                            handleChange
-                                        }
+                                        value={formData.content}
+                                        onChange={handleChange}
                                         required
                                     />
 
@@ -994,20 +956,16 @@ function News() {
                                     <button
                                         type="button"
                                         className="admin-secondary-button"
-                                        onClick={() =>
-                                            setShowForm(false)
-                                        }
+                                        onClick={cerrarFormulario}
+                                        disabled={uploadingImage}
                                     >
                                         {t.news.cancel}
                                     </button>
 
-
                                     <button
                                         type="submit"
                                         className="admin-primary-button"
-                                        disabled={
-                                            uploadingImage
-                                        }
+                                        disabled={uploadingImage}
                                     >
 
                                         {uploadingImage

@@ -1,45 +1,59 @@
+
 <?php
 
-header("Content-Type: application/json; charset=UTF-8");
-
+require_once __DIR__ . "/../../config/auth.php";
 require_once __DIR__ . "/../../controllers/InvestigatorController.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "DELETE") {
-    http_response_code(405);
-
-    echo json_encode([
+    jsonResponse(405, [
+        "success" => false,
         "message" => "Método no permitido."
-    ], JSON_UNESCAPED_UNICODE);
-
-    exit;
+    ]);
 }
 
-$id = $_GET["id"] ?? null;
+requireAdmin();
 
-if (!$id) {
-    http_response_code(400);
+$user = $_SESSION["user"] ?? null;
 
-    echo json_encode([
-        "message" => "Falta el ID del investigador."
-    ], JSON_UNESCAPED_UNICODE);
-
-    exit;
+if (!$user) {
+    jsonResponse(401, [
+        "success" => false,
+        "message" => "Debes iniciar sesión."
+    ]);
 }
 
-$controller = new InvestigatorController();
+$role = $user["role"] ?? $user["role_name"] ?? "";
+
+if (strtolower($role) !== "administrador") {
+    jsonResponse(403, [
+        "success" => false,
+        "message" => "No tienes permisos para eliminar investigadores."
+    ]);
+}
+
+$id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
+
+if (!$id || $id <= 0) {
+    jsonResponse(400, [
+        "success" => false,
+        "message" => "El ID del investigador no es válido."
+    ]);
+}
 
 try {
+    $controller = new InvestigatorController();
     $controller->delete($id);
 
-    echo json_encode([
+    jsonResponse(200, [
+        "success" => true,
         "message" => "Investigador eliminado correctamente."
-    ], JSON_UNESCAPED_UNICODE);
+    ]);
 
-} catch (Exception $error) {
-    http_response_code(500);
+} catch (Throwable $error) {
+    error_log("Error al eliminar investigador: " . $error->getMessage());
 
-    echo json_encode([
-        "message" => "No se pudo eliminar el investigador.",
-        "error" => $error->getMessage()
-    ], JSON_UNESCAPED_UNICODE);
+    jsonResponse(500, [
+        "success" => false,
+        "message" => $error->getMessage()
+    ]);
 }
